@@ -144,11 +144,19 @@ def stats_page(slug):
     return render_template("stats.html", link=link)
 
 
+def int_arg(name, default, minimum, maximum):
+    try:
+        value = int(request.args.get(name, default))
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(value, maximum))
+
+
 @bp.get("/api/links")
 def list_links():
     connection = get_db()
-    limit = min(int(request.args.get("limit", 60)), 200)
-    offset = max(int(request.args.get("offset", 0)), 0)
+    limit = int_arg("limit", 60, 1, 200)
+    offset = int_arg("offset", 0, 0, 1_000_000)
     rows = connection.execute(
         "SELECT * FROM links ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset)
     ).fetchall()

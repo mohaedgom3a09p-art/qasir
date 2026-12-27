@@ -81,3 +81,13 @@ def test_health_reports_counts(client, created):
     payload = client.get("/health").get_json()
     assert payload["status"] == "ok"
     assert payload["links"] == 1
+
+
+def test_list_survives_junk_paging(client, created):
+    payload = client.get("/api/links?limit=abc&offset=-4").get_json()
+    assert payload["count"] == 1
+
+
+def test_list_clamps_limit(client, created):
+    payload = client.get("/api/links?limit=99999").get_json()
+    assert payload["count"] == 1
