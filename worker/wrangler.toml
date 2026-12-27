@@ -1,0 +1,7 @@
+name = "qasir"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "LINKS"
+id = "REPLACE_WITH_NAMESPACE_ID"

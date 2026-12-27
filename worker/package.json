@@ -1,0 +1,15 @@
+{
+  "name": "qasir-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker build of qasir, links and click analytics on Workers KV",
+  "scripts": {
+    "test": "node --test test/worker.test.mjs test/analytics.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
