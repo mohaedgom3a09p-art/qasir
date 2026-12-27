@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qasir · short links with honest numbers</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308090d'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='38' font-weight='bold' fill='%236ee7b7' text-anchor='middle'%3Eq%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">q</div>
+      <div>
+        <h1>qasir</h1>
+        <p>short links, honest numbers</p>
+      </div>
+    </div>
+    <div class="pill">{{ summary.total_links }} links · {{ summary.total_clicks }} clicks</div>
+  </header>
+
+  <section class="card create">
+    <form id="createForm" autocomplete="off">
+      <div class="field">
+        <input id="target" name="target" type="text" placeholder="Paste a long URL" required>
+      </div>
+      <button class="primary" id="submitBtn" type="submit">Shorten</button>
+      <div class="advanced">
+        <input id="slug" name="slug" type="text" placeholder="Custom slug, optional">
+        <input id="expires" name="expires_in_days" type="number" min="1" max="3650" placeholder="Expires in days, optional">
+      </div>
+    </form>
+    <p class="hint">{{ slug_length }} characters by default. Custom slugs take lowercase letters, numbers, hyphens and underscores.</p>
+    <div class="error-slot" id="errorSlot"></div>
+  </section>
+
+  <div class="summary">
+    <div class="stat"><span>Links</span><strong>{{ summary.total_links }}</strong></div>
+    <div class="stat"><span>Live</span><strong>{{ summary.active_links }}</strong></div>
+    <div class="stat"><span>Clicks</span><strong>{{ summary.total_clicks }}</strong></div>
+  </div>
+
+  <div class="section-head">
+    <h2>Your links</h2>
+    <span class="pill">{{ base_url }}</span>
+  </div>
+
+  {% if links %}
+    {% for link in links %}
+    <article class="link-row {{ '' if link.active else 'off' }}">
+      <div class="link-main">
+        <div class="link-title">
+          <a class="slug" href="{{ link.short_url }}" target="_blank" rel="noopener">{{ link.short_url }}</a>
+          {% if not link.active %}<span class="badge paused">paused</span>{% endif %}
+          {% if link.expires_at %}<span class="badge">expires {{ link.expires_at[:10] }}</span>{% endif %}
+        </div>
+        <a class="target" href="{{ link.target }}" target="_blank" rel="noopener">{{ link.target }}</a>
+        <div class="meta">
+          <span>{{ link.clicks }} clicks</span>
+          <span>added {{ link.created_at[:10] }}</span>
+        </div>
+        <div class="actions">
+          <button class="ghost" data-copy="{{ link.short_url }}">Copy</button>
+          <a class="ghost" href="{{ url_for('links.stats_page', slug=link.slug) }}">Stats</a>
+          <button class="ghost" data-toggle="{{ link.slug }}">{{ 'Resume' if not link.active else 'Pause' }}</button>
+          <button class="ghost danger" data-delete="{{ link.slug }}">Delete</button>
+        </div>
+      </div>
+      <div>
+        <div class="spark">
+          {% for point in link.series %}
+          {% set height = ((point.clicks / link.peak) * 100) | round | int if link.peak else 0 %}
+          <i class="{{ 'hot' if point.clicks > 0 else '' }}" style="height: {{ [height, 4] | max }}%"></i>
+          {% endfor %}
+        </div>
+        <div class="spark-label">14 days</div>
+      </div>
+    </article>
+    {% endfor %}
+  {% else %}
+    <div class="empty">No links yet. Paste one above and it lands here with its own click counter.</div>
+  {% endif %}
+
+  <footer>qasir · Flask and SQLite · no third parties watching your traffic</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

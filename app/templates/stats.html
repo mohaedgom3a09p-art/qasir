@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ link.slug }} · qasir stats</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <a class="back" href="{{ url_for('links.dashboard') }}">← all links</a>
+
+  <div class="headline">
+    <h1>{{ link.short_url }}</h1>
+    <p>{{ link.target }}</p>
+    <div class="actions" style="margin-top:14px">
+      <button class="ghost" data-copy="{{ link.short_url }}">Copy short link</button>
+      <a class="ghost" href="{{ link.target }}" target="_blank" rel="noopener">Open target</a>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="stat"><span>Clicks</span><strong>{{ link.totals.clicks }}</strong></div>
+    <div class="stat"><span>Active days</span><strong>{{ link.totals.active_days }}</strong></div>
+    <div class="stat"><span>Last click</span><strong style="font-size:16px">{{ link.totals.last_click[:16] | replace('T', ' ') if link.totals.last_click else '—' }}</strong></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="section-head"><h2>Last 30 days</h2><span class="pill">{{ link.clicks }} total</span></div>
+      {% if link.clicks %}
+      <div class="chart">
+        {% for point in link.series %}
+        {% set height = ((point.clicks / link.peak) * 100) | round | int if link.peak else 0 %}
+        <i style="height: {{ [height, 3] | max }}%" title="{{ point.day }} · {{ point.clicks }}"></i>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="chart-empty">No clicks recorded yet.</div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="breakdown">
+        <h3>Top referrers</h3>
+        {% for row in link.referrers %}
+        <div class="bar-row">
+          <div class="label"><b style="width: {{ (row.clicks / link.referrers[0].clicks * 100) | round | int }}%"></b><span>{{ row.label }}</span></div>
+          <div class="value">{{ row.clicks }}</div>
+        </div>
+        {% else %}
+        <div class="bar-row"><div class="label"><span>Nothing yet</span></div><div class="value">0</div></div>
+        {% endfor %}
+      </div>
+      <div class="breakdown">
+        <h3>Devices</h3>
+        {% for row in link.devices %}
+        <div class="bar-row">
+          <div class="label"><b style="width: {{ (row.clicks / link.devices[0].clicks * 100) | round | int }}%"></b><span>{{ row.label }}</span></div>
+          <div class="value">{{ row.clicks }}</div>
+        </div>
+        {% else %}
+        <div class="bar-row"><div class="label"><span>Nothing yet</span></div><div class="value">0</div></div>
+        {% endfor %}
+      </div>
+      <div class="breakdown" style="margin-bottom:0">
+        <h3>Browsers</h3>
+        {% for row in link.browsers %}
+        <div class="bar-row">
+          <div class="label"><b style="width: {{ (row.clicks / link.browsers[0].clicks * 100) | round | int }}%"></b><span>{{ row.label }}</span></div>
+          <div class="value">{{ row.clicks }}</div>
+        </div>
+        {% else %}
+        <div class="bar-row"><div class="label"><span>Nothing yet</span></div><div class="value">0</div></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="section-head"><h2>Recent clicks</h2></div>
+    {% if link.recent %}
+    <table>
+      <thead><tr><th>When</th><th>Referrer</th><th>Device</th><th>Browser</th></tr></thead>
+      <tbody>
+        {% for click in link.recent %}
+        <tr>
+          <td>{{ click.clicked_at[:16] | replace('T', ' ') }}</td>
+          <td>{{ click.referrer }}</td>
+          <td>{{ click.device }}</td>
+          <td>{{ click.browser }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Clicks show up here the moment someone follows the link.</div>
+    {% endif %}
+  </section>
+
+  <footer>qasir · Flask and SQLite</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
